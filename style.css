@@ -1,0 +1,399 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #fff;
+    overflow-x: hidden;
+}
+
+/* HEADER */
+
+.top-header {
+    height: 73px;
+    background: #31649e;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 5px 20px;
+    color: white;
+    gap: 10px;
+}
+
+.logo {
+    background: #0752a0;
+    border: 2px solid white;
+    border-radius: 5px;
+    padding: 18px 15px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.skip {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.search {
+    width: 200px;
+    padding: 9px;
+    border: none;
+    border-radius: 20px;
+}
+
+.top-header select {
+    padding: 9px;
+    border-radius: 20px;
+    border: none;
+}
+
+.accessibility button {
+    padding: 5px;
+    background: transparent;
+    color: white;
+    border: 1px solid white;
+    cursor: pointer;
+}
+
+.helpline {
+    font-size: 14px;
+    line-height: 22px;
+}
+
+.dss {
+    background: white;
+    color: #147e7b;
+    padding: 10px;
+    font-weight: bold;
+}
+
+/* NAVBAR */
+
+.navbar {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    padding: 5px;
+    background: white;
+    gap: 8px;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: #222;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.navbar a:hover {
+    color: #0755a5;
+}
+
+.apply {
+    background: #ffd45c;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* MAIN */
+
+main {
+    position: relative;
+    min-height: 510px;
+}
+
+/* HERO */
+
+.hero {
+    width: 100%;
+    min-height: 520px;
+    background:
+        radial-gradient(circle at center, #1684c5, #0863a6 55%, #064b8d);
+    position: relative;
+    overflow: hidden;
+    color: white;
+    text-align: center;
+    padding: 35px 180px 40px 80px;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        transparent 0deg,
+        rgba(255,255,255,0.08) 2deg,
+        transparent 4deg
+    );
+    opacity: 0.6;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.brand {
+    display: inline-block;
+    background: white;
+    color: #15549a;
+    padding: 12px 25px;
+    font-size: 27px;
+    font-weight: bold;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+.hero h1 {
+    color: #ffec29;
+    font-size: 52px;
+    font-weight: 900;
+    text-shadow: 3px 4px #8d6810;
+    margin-top: 5px;
+}
+
+.hero h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.hero h3 span {
+    color: yellow;
+}
+
+.tagline {
+    background: #0752b5;
+    border: 3px solid yellow;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    font-style: italic;
+    max-width: 500px;
+    margin: auto;
+}
+
+/* FEATURES */
+
+.features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.feature {
+    min-height: 140px;
+    background: #f4f4f4;
+    color: #252c79;
+    border: 8px solid #dedede;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 15px;
+}
+
+.feature-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.feature h2 {
+    font-size: 17px;
+    text-align: center;
+}
+
+/* PHONE DESIGN */
+
+.phones {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: -5px;
+}
+
+.phone {
+    width: 75px;
+    height: 150px;
+    background: white;
+    color: #123a8a;
+    border: 5px solid #111;
+    border-radius: 15px;
+    padding-top: 30px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* RIGHT SIDE LINKS */
+
+.quick-links {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 166px;
+    z-index: 5;
+}
+
+.quick-links a {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    padding: 10px;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.quick-links a:hover {
+    opacity: 0.8;
+}
+
+.red { background: #e4212c; }
+.purple { background: #2500a6; }
+.blue { background: #1765b7; }
+.violet { background: #7730a2; }
+.green { background: #18834c; }
+.dark-blue { background: #0752a6; }
+.navy { background: #245477; }
+
+/* LEFT RESULT */
+
+.left-result {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    background: #15934e;
+    color: white;
+    writing-mode: vertical-rl;
+    padding: 20px 10px;
+    border-radius: 0 4px 4px 0;
+    font-weight: bold;
+}
+
+/* BUTTONS */
+
+.share {
+    position: absolute;
+    left: 15px;
+    top: 210px;
+    width: 50px;
+    height: 50px;
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 50%;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.chat {
+    position: fixed;
+    bottom: 10px;
+    left: 15px;
+    z-index: 10;
+    background: #fff;
+    color: #0752a0;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 50%;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #eee;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width: 900px) {
+
+    .top-header {
+        height: auto;
+        flex-wrap: wrap;
+    }
+
+    .navbar {
+        justify-content: center;
+    }
+
+    .hero {
+        padding: 30px 180px 30px 50px;
+    }
+
+    .hero h1 {
+        font-size: 35px;
+    }
+
+    .quick-links {
+        width: 145px;
+    }
+}
+
+@media(max-width: 600px) {
+
+    .skip,
+    .accessibility,
+    .dss {
+        display: none;
+    }
+
+    .hero {
+        padding: 30px 15px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero h3 {
+        font-size: 14px;
+    }
+
+    .quick-links {
+        position: static;
+        width: 100%;
+    }
+
+    .quick-links a {
+        justify-content: center;
+    }
+
+    .left-result {
+        display: none;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    .phones {
+        flex-wrap: wrap;
+    }
+
+    .phone {
+        width: 60px;
+        height: 110px;
+    }
+
+    .navbar a {
+        font-size: 11px;
+    }
+}

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Bank - NetBanking Portal</title>
+  <style>
+    :root {
+      --ib-navy: #0b2d6b;
+      --ib-navy-dark: #071d47;
+      --ib-saffron: #f37021;
+      --ib-saffron-dark: #d95b10;
+      --ib-soft: #fff7ed;
+      --ib-blue-soft: #e8eef8;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg: #eef2f7;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .top-strip {
+      background: var(--ib-navy-dark);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      padding: 6px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 3px solid var(--ib-saffron);
+    }
+    .top-strip strong { color: #fdba74; }
+
+    .login-wrapper {
+      min-height: calc(100vh - 33px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, rgba(243,112,33,0.12), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(11,45,107,0.14), transparent 50%);
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 430px;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 14px 32px rgba(11, 45, 107, 0.14);
+      border-top: 5px solid var(--ib-saffron);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--ib-navy), var(--ib-saffron));
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 20px; color: var(--ib-navy); line-height: 1.15; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .login-card .brand { margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--ib-navy); }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 7px; font-size: 14px; outline: none; background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--ib-navy); box-shadow: 0 0 0 3px rgba(11, 45, 107, 0.14); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 7px; border: none; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--ib-navy); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--ib-navy-dark); }
+    .btn-accent { background: var(--ib-saffron); color: #fff; }
+    .btn-accent:hover { background: var(--ib-saffron-dark); }
+    .btn-outline { background: #fff; color: var(--ib-navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--ib-blue-soft); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    .hint-box {
+      margin-top: 15px; padding: 10px 12px; background: var(--ib-soft);
+      border: 1px solid #fed7aa; border-radius: 7px; font-size: 12px; color: #9a3412;
+    }
+    .error-msg {
+      color: var(--danger); background: var(--danger-bg); padding: 8px 12px;
+      border-radius: 6px; font-size: 13px; margin-bottom: 12px; display: none;
+    }
+
+    .portal-shell { display: none; min-height: calc(100vh - 33px); }
+    .portal-header {
+      background: var(--ib-navy);
+      color: #fff;
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(7, 29, 71, 0.18);
+    }
+    .portal-header .brand h1 { color: #fff; font-size: 18px; }
+    .portal-header .brand p { color: #cbd5e1; font-size: 11.5px; }
+    .session-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; }
+    .session-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .portal-header .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,0.35); }
+    .portal-header .btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+    .portal-body {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--ib-saffron);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .customer-box {
+      padding: 16px;
+      background: var(--ib-blue-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .customer-box .name { font-weight: 700; font-size: 14.5px; color: var(--ib-navy); }
+    .customer-box .meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+    .nav-list { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-item:hover { background: #f1f5f9; }
+    .nav-item.active { background: var(--ib-navy); color: #fff; }
+    .nav-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--ib-saffron);
+      color: #fff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--ib-navy);
+    }
+    .kpi-card.primary {
+      background: linear-gradient(125deg, var(--ib-navy-dark) 0%, var(--ib-navy) 70%, var(--ib-saffron) 140%);
+      color: #fff;
+      border-left-color: var(--ib-saffron);
+    }
+    .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.85; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; margin-top: 4px; opacity: 0.85; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card-header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+    .card h2 { font-size: 16px; color: var(--ib-navy); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
+
+    .info-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .info-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    .info-table td:first-child { color: var(--muted); font-weight: 600; width: 210px; }
+    .status-active { color: var(--success); font-weight: 700; }
+
+    .remaining-preview {
+      padding: 12px 14px; border-radius: 8px; background: var(--ib-soft);
+      border: 1px dashed var(--ib-saffron); display: flex; justify-content: space-between;
+      align-items: center; font-size: 13.5px; margin-bottom: 15px;
+    }
+    .remaining-preview strong { font-size: 15.5px; color: var(--success); }
+    .remaining-preview.insufficient { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+    .remaining-preview.insufficient strong { color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; }
+    table.stmt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.stmt th, table.stmt td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.stmt th { font-size: 11.5px; text-transform: uppercase; color: var(--ib-navy); background: var(--ib-blue-soft); }
+    .highlight-od { background: #fffbeb; }
+
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-debit { background: var(--danger-bg); color: var(--danger); }
+    .badge-credit { background: var(--success-bg); color: var(--success); }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .quick-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .debit-card {
+      background: linear-gradient(135deg, #071d47, #0b2d6b 65%, #f37021 145%);
+      color: #fff; border-radius: 12px; padding: 18px; min-height: 150px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .debit-card .chip { width: 34px; height: 24px; border-radius: 5px; background: #fbbf24; opacity: 0.9; }
+    .debit-card .num { font-size: 17px; letter-spacing: 2px; font-weight: 700; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(7, 29, 71, 0.62);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; border-top: 5px solid var(--ib-saffron);
+      max-width: 460px; width: 100%; padding: 24px;
+    }
+    .modal-header { text-align: center; margin-bottom: 16px; }
+    .check-circle {
+      width: 50px; height: 50px; border-radius: 50%; background: var(--success-bg);
+      color: var(--success); font-size: 26px; display: grid; place-items: center; margin: 0 auto 8px;
+    }
+    .receipt-rows {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; margin-bottom: 16px; font-size: 13px;
+    }
+    .receipt-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .receipt-row:last-child { border-bottom: none; }
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .modal-actions .btn { flex: 1; }
+
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: var(--ib-navy-dark); color: #fff;
+      padding: 12px 16px; border-radius: 9px; border-left: 4px solid var(--ib-saffron);
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(7, 29, 71, 0.25);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--success); border-left-color: #bbf7d0; }
+    .toast.error { background: var(--danger); border-left-color: #fecaca; }
+
+    @media (max-width: 900px) {
+      .portal-body { grid-template-columns: 1fr; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-item { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-strip">
+    <span><strong>INDIAN BANK</strong> | Internet Banking Portal</span>
+    <span>24x7 Toll-Free: 1800-1700| SSL Encrypted</span>
+  </div>
+
+  <div class="login-wrapper" id="loginView">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-icon">IB</div>
+        <div>
+          <h1>Indian Bank</h1>
+          <p>Retail & Corporate NetBanking</p>
+        </div>
+      </div>
+      <div class="error-msg" id="loginError">Invalid User ID or Password.</div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="customerId">User ID / CIF</label>
+          <input type="text" id="customerId" value="ravi1957" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Login Password</label>
+          <input type="password" id="password" value="Hr51bj@8827" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Secure Login</button>
+      </form>
+      <!-- <div class="hint-box">
+        <strong>Demo Credentials:</strong> User ID: <code>admin123</code> | Password: <code>123456</code>
+      </div> -->
+    </div>
+  </div>
+
+  <div class="portal-shell" id="dashboardView">
+    <header class="portal-header">
+      <div class="brand">
+        <div class="brand-icon" style="width:38px;height:38px;font-size:16px;">IB</div>
+        <div>
+          <h1>Indian Bank NetBanking</h1>
+          <p>Noida Sector 62 Branch (Demo) • IFSC: IDIB000N062</p>
+        </div>
+      </div>
+      <div class="session-meta">
+        <span class="session-pill">CIF: <strong>88412095</strong></span>
+        <span class="session-pill" id="lastLoginText">Last Login: 27 Dec 2026, 11:42 PM</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="portal-body">
+      <aside class="sidebar">
+        <div class="customer-box">
+          <div class="name">Welcome, Ravinder Kumar</div>
+          <div class="meta">
+            Savings A/C: 6572097520<br />
+            OD Linked: IDIB-OD8891<br />
+            KYC Status: <span class="status-active">Verified</span>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" onclick="switchTab('overview', this)">Accounts Summary</button>
+          <button type="button" class="nav-item" onclick="switchTab('history', this)">Passbook Statement <span class="nav-tag">OD</span></button>
+          <button type="button" class="nav-item" onclick="switchTab('payment', this)">Fund Transfer</button>
+          <button type="button" class="nav-item" onclick="switchTab('cards', this)">Cards & Limits</button>
+          <button type="button" class="nav-item" onclick="switchTab('services', this)">Service Requests</button>
+        </nav>
+      </aside>
+
+      <main>
+        <div class="kpi-grid">
+          <div class="kpi-card primary">
+            <div class="kpi-label">Available Savings Balance</div>
+            <div class="kpi-value" id="balanceDisplay">Rs. 1,20,000.00</div>
+            <div class="kpi-sub">Cleared & Operative Balance</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">OD Credit (04 Sep 2026)</div>
+            <div class="kpi-value" style="color:var(--success);">+Rs. 5,965.00</div>
+            <div class="kpi-sub">From Overdraft A/C IDIB-OD8891</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Daily IMPS / UPI Limit</div>
+            <div class="kpi-value">Rs. 1,00,000</div>
+            <div class="kpi-sub">Account Status: <span class="status-active">ACTIVE</span></div>
+          </div>
+        </div>
+
+        <section class="view-section active" id="tab-overview">
+          <div class="card">
+            <div class="card-header-row">
+              <h2>Account Profile & Summary</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-accent btn-sm" onclick="goToPayment()">Quick Fund Transfer</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('history', document.querySelectorAll('.nav-item')[1])">View Full Passbook</button>
+              </div>
+            </div>
+            <table class="info-table">
+              <tr><td>Account Holder</td><td>Ravinder Kumar (Savings Account)</td></tr>
+              <tr><td>Account Number</td><td>6572097520(INR)</td></tr>
+              <tr><td>Linked Overdraft A/C</td><td>IDIB-OD8891 (Active Facility)</td></tr>
+              <tr><td>Branch & IFSC</td><td>Mayur Vihar (Pratap Nagar) Branch • IDIB000M102</td></tr>
+              <tr><td>Account Status</td><td><span class="status-active">ACTIVE</span></td></tr>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2>Latest Statement Entries (Newest First)</h2>
+              <span style="font-size:12px;color:var(--muted);">Showing top 5 entries</span>
+            </div>
+            <div class="table-wrap">
+              <table class="stmt">
+                <thead>
+                  <tr>
+                    <th>Txn ID</th><th>Date</th><th>Particulars</th><th>Mode</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTxnBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view-section" id="tab-history">
+          <div class="card">
+            <div class="card-header-row">
+              <h2>e-Passbook Statement (01 Aug 2026 - 26 Dec 2026)</h2>
+              <button type="button" class="btn btn-outline btn-sm" onclick="printStatement()">Print Statement</button>
+            </div>
+            <div class="table-wrap">
+              <table class="stmt">
+                <thead>
+                  <tr>
+                    <th>Txn ID</th><th>Date</th><th>Particulars / Beneficiary</th><th>Account / Ref</th><th>Mode</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="allTxnBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view-section" id="tab-payment">
+          <div class="card" style="max-width:720px;">
+            <h2>NEFT / RTGS / IMPS / UPI Fund Transfer</h2>
+            <div class="error-msg" id="paymentError"></div>
+            <form id="paymentForm">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="beneficiaryName">Beneficiary Name</label>
+                  <input type="text" id="beneficiaryName" placeholder="e.g. Rahul Sharma" required />
+                </div>
+                <div class="form-group">
+                  <label for="beneficiaryAcc">Account Number / UPI ID</label>
+                  <input type="text" id="beneficiaryAcc" placeholder="e.g. 9876543210@upi" required />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="payMode">Transfer Mode</label>
+                  <select id="payMode" required>
+                    <option value="IMPS">IMPS (Instant)</option>
+                    <option value="UPI">UPI</option>
+                    <option value="NEFT">NEFT</option>
+                    <option value="RTGS">RTGS</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="payAmount">Amount (Rs.)</label>
+                  <input type="number" id="payAmount" min="1" step="0.01" placeholder="Enter amount" required />
+                </div>
+              </div>
+              <div class="remaining-preview" id="remainingPreview">
+                <span>Estimated Remaining Balance:</span>
+                <strong id="remainingPreviewValue">Rs. 1,20,000.00</strong>
+              </div>
+              <div class="form-group">
+                <label for="payRemarks">Remarks</label>
+                <input type="text" id="payRemarks" placeholder="e.g. Tuition fee / Vendor payment" />
+              </div>
+              <button type="submit" class="btn btn-primary">Authorize & Transfer Funds</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="view-section" id="tab-cards">
+          <div class="card">
+            <h2>Linked Debit & Overdraft Cards</h2>
+            <div class="quick-cards">
+              <div class="debit-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div class="chip"></div>
+                  <span style="font-size:12px;font-weight:700;">RUPAY PLATINUM</span>
+                </div>
+                <div class="num">4589 •••• •••• 1024</div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                  <span>Savings Debit Card</span>
+                  <span>Status: Active</span>
+                </div>
+              </div>
+              <div class="card" style="margin:0;background:#f8fafc;">
+                <h2 style="margin-bottom:8px;">Overdraft Linkage</h2>
+                <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+                  Linked OD Account: <strong>IDIB-OD8891</strong><br />
+                  Recorded Credit: <strong>04 Sep 2026 (Rs. 5,965.00)</strong><br />
+                  Auto-Sweep: Enabled for Savings Balance
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view-section" id="tab-services">
+          <div class="card">
+            <h2>Banking Service Requests (Demo)</h2>
+            <div class="grid-2">
+              <div class="card" style="margin:0;background:#f8fafc;">
+                <h2 style="margin-bottom:6px;">Cheque Book Request</h2>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Request a 20-leaf cheque book for A/C XXXXXX7520.</p>
+                <button type="button" class="btn btn-outline btn-sm" onclick="showToast('Cheque book request logged (Demo)', 'success')">Submit Request</button>
+              </div>
+              <div class="card" style="margin:0;background:#f8fafc;">
+                <h2 style="margin-bottom:6px;">TDS / Interest Certificate</h2>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Generate provisional FY 2026-27 interest summary.</p>
+                <button type="button" class="btn btn-outline btn-sm" onclick="showToast('Certificate generated for FY 2026-27 (Demo)', 'success')">Generate</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="receiptModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="check-circle">✓</div>
+        <h2>Transfer Successful!</h2>
+        <p style="font-size:13px;color:var(--muted);">Indian Bank transaction recorded.</p>
+      </div>
+      <div class="receipt-rows" id="modalReceiptDetails"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-success" id="btnDownloadReceipt">Download Receipt</button>
+        <button type="button" class="btn btn-outline" id="btnPrintReceipt">Print / PDF</button>
+      </div>
+      <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var balance = 813;
+    var lastReceiptTxn = null;
+    var toastTimer = null;
+
+    var transactions = [
+      { id: "IBTXN91226012", date: "12 Dec 2026, 05:30 PM", name: "Ajay Yadav/UPI", account: "AIRTEL-BB-9921", mode: "UPI", type: "DEBIT", amount: 500, balanceAfter: 813, remarks: "Monthly Internet Bill" },
+      { id: "IBTXN91215011", date: "15 Dec 2026, 11:10 AM", name: "Freelance Consulting Payout", account: "CLIENT-IMPS-3109", mode: "IMPS", type: "CREDIT", amount: 18500, balanceAfter: 12989, remarks: "Project Milestone" },
+      { id: "IBTXN91128010", date: "07 Nov 2026, 06:40 AM", name: "DigginoVix", account: "CORP-NEFT-4402", mode: "NEFT", type: "CREDIT", amount: 15861, balanceAfter: 19734, remarks: "November 2026 Salary" },
+      { id: "IBTXN91114009", date: "07 Nov 2026, 07:15 PM", name: "DHBVN Electricity Bill", account: "reliance@upi", mode: "UPI", type: "DEBIT", amount: 5377, balanceAfter: 3284, remarks: "Groceries" },
+      { id: "IBTXN91028008", date: "28 Oct 2026, 09:05 AM", name: "Lalit/UPI/9871689634", account: "CORP-NEFT-4402", mode: "NEFT", type: "CREDIT", amount: 210, balanceAfter: 2093, remarks: "October 2026 Salary" },
+      { id: "IBTXN91010007", date: "10 Oct 2026, 03:45 PM", name: "IGL Gas Bill Payment", account: "IGL-DL-55210", mode: "UPI", type: "DEBIT", amount: 1650, balanceAfter: 16949, remarks: "Piped Gas Bill" },
+      { id: "IBTXN90928006", date: "28 Sep 2026, 09:05 AM", name: "TechCorp Salary Credit", account: "CORP-NEFT-4402", mode: "NEFT", type: "CREDIT", amount: 45000, balanceAfter: 18599, remarks: "September 2026 Salary" },
+      { id: "IBTXN90904005", date: "04 Sep 2026, 04:15 PM", name: "Overdraft Facility Transfer", account: "OD A/C - IDIB-OD8891", mode: "OD CREDIT", type: "CREDIT", amount: 59656, balanceAfter: -26401, remarks: "Received from Overdraft" },
+      { id: "IBTXN90828004", date: "28 Aug 2026, 09:05 AM", name: "TechCorp Salary Credit", account: "CORP-NEFT-4402", mode: "NEFT", type: "CREDIT", amount: 45000, balanceAfter: -32366, remarks: "August 2026 Salary" },
+      { id: "IBTXN90820003", date: "20 Aug 2026, 06:40 PM", name: "Metro Supermart", account: "metrostore@upi", mode: "UPI", type: "DEBIT", amount: 3180, balanceAfter: -77366, remarks: "Groceries & Household" },
+      { id: "IBTXN90812002", date: "12 Aug 2026, 02:10 PM", name: "Rohan Verma", account: "rohan.v@okicici", mode: "IMPS", type: "DEBIT", amount: 5335, balanceAfter: -74186, remarks: "Room Rent Share" },
+      { id: "IBTXN90801001", date: "01 Aug 2026, 10:00 AM", name: "Opening Balance Brought Forward", account: "SELF-IDIB", mode: "OPENING", type: "CREDIT", amount: 8851, balanceAfter: -651, remarks: "Opening Ledger Anchor" }
+    ];
+
+    function groupIndianDigits(intStr) {
+      if (intStr.length <= 3) return intStr;
+      var lastThree = intStr.slice(-3);
+      var rest = intStr.slice(0, -3);
+      var groups = [];
+      while (rest.length > 2) {
+        groups.unshift(rest.slice(-2));
+        rest = rest.slice(0, -2);
+      }
+      if (rest.length > 0) groups.unshift(rest);
+      return groups.join(",") + "," + lastThree;
+    }
+
+    function formatINR(num) {
+      var n = Number(num);
+      if (isNaN(n)) n = 0;
+      var fixed = n.toFixed(2);
+      var parts = fixed.split(".");
+      var sign = "";
+      var intPart = parts[0];
+      if (intPart.charAt(0) === "-") {
+        sign = "-";
+        intPart = intPart.slice(1);
+      }
+      return "Rs. " + sign + groupIndianDigits(intPart) + "." + parts[1];
+    }
+
+    function escapeHTML(str) {
+      var s = String(str);
+      var out = "";
+      var i, ch;
+      for (i = 0; i < s.length; i++) {
+        ch = s.charAt(i);
+        if (ch === "&") out += "&" + "amp;";
+        else if (ch === "<") out += "&" + "lt;";
+        else if (ch === ">") out += "&" + "gt;";
+        else if (ch === '"') out += "&" + "quot;";
+        else if (ch === "'") out += "&" + "#39;";
+        else out += ch;
+      }
+      return out;
+    }
+
+    function showToast(message, type) {
+      var toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.className = "toast show " + (type || "info");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.className = "toast"; }, 2800);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var id = document.getElementById("customerId").value.trim();
+      var pass = document.getElementById("password").value.trim();
+      var err = document.getElementById("loginError");
+      if (id === "ravi1957" && pass === "Hr51bj@8827") {
+        err.style.display = "none";
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashboardView").style.display = "block";
+        document.getElementById("lastLoginText").textContent = "Session: " + new Date().toLocaleString("en-IN");
+        renderDashboard();
+        showToast("Signed in to Indian Bank NetBanking", "success");
+      } else {
+        err.style.display = "block";
+        showToast("Invalid credentials", "error");
+      }
+    });
+
+    function logout() {
+      document.getElementById("dashboardView").style.display = "none";
+      document.getElementById("loginView").style.display = "flex";
+    }
+
+    function switchTab(tabName, btn) {
+      var sections = document.querySelectorAll(".view-section");
+      var navs = document.querySelectorAll(".nav-item");
+      var i;
+      for (i = 0; i < sections.length; i++) sections[i].classList.remove("active");
+      for (i = 0; i < navs.length; i++) navs[i].classList.remove("active");
+      document.getElementById("tab-" + tabName).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function goToPayment() {
+      switchTab("payment", document.querySelectorAll(".nav-item")[2]);
+    }
+
+    document.getElementById("payAmount").addEventListener("input", updateRemainingPreview);
+
+    function updateRemainingPreview() {
+      var raw = parseFloat(document.getElementById("payAmount").value);
+      var box = document.getElementById("remainingPreview");
+      var valEl = document.getElementById("remainingPreviewValue");
+      if (!box || !valEl) return;
+
+      if (isNaN(raw) || raw <= 0) {
+        box.className = "remaining-preview";
+        valEl.textContent = formatINR(balance);
+        return;
+      }
+
+      var remaining = balance - raw;
+      if (remaining < 0) {
+        box.className = "remaining-preview insufficient";
+        valEl.textContent = "Insufficient Balance (" + formatINR(remaining) + ")";
+      } else {
+        box.className = "remaining-preview";
+        valEl.textContent = formatINR(remaining);
+      }
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = document.getElementById("beneficiaryName").value.trim();
+      var account = document.getElementById("beneficiaryAcc").value.trim();
+      var mode = document.getElementById("payMode").value;
+      var amount = parseFloat(document.getElementById("payAmount").value);
+      var remarks = document.getElementById("payRemarks").value.trim() || "Online Transfer";
+      var err = document.getElementById("paymentError");
+
+      if (isNaN(amount) || amount <= 0) {
+        err.textContent = "Please enter a valid payment amount.";
+        err.style.display = "block";
+        return;
+      }
+      if (amount > balance) {
+        err.textContent = "Insufficient balance! Available balance is " + formatINR(balance);
+        err.style.display = "block";
+        return;
+      }
+
+      err.style.display = "none";
+      balance = Math.round((balance - amount) * 100) / 100;
+
+      var txn = {
+        id: "IBTXN" + Math.floor(10000000 + Math.random() * 90000000),
+        date: new Date().toLocaleString("en-IN"),
+        name: name, account: account, mode: mode, type: "DEBIT",
+        amount: amount, balanceAfter: balance, remarks: remarks
+      };
+
+      transactions.unshift(txn);
+      lastReceiptTxn = txn;
+      document.getElementById("paymentForm").reset();
+      updateRemainingPreview();
+      renderDashboard();
+      showReceiptModal(txn);
+      showToast("Transfer of " + formatINR(amount) + " successful", "success");
+    });
+
+    function renderDashboard() {
+      document.getElementById("balanceDisplay").textContent = formatINR(balance);
+      updateRemainingPreview();
+
+      var recentHTML = "";
+      var allHTML = "";
+      var i, t, sign, badgeClass, typeText, typeBadge, odClass;
+
+      for (i = 0; i < transactions.length; i++) {
+        t = transactions[i];
+        sign = t.type === "DEBIT" ? "-" : "+";
+        badgeClass = t.type === "DEBIT" ? "badge-debit" : "badge-credit";
+        typeText = t.type === "DEBIT" ? "DEBIT" : "CREDIT";
+        typeBadge = t.type === "DEBIT" ? "badge-debit" : "badge-credit";
+        odClass = t.id === "IBTXN90904005" ? " class=\"highlight-od\"" : "";
+
+        if (i < 5) {
+          recentHTML +=
+            "<tr" + odClass + ">" +
+              "<td><strong>" + escapeHTML(t.id) + "</strong></td>" +
+              "<td>" + escapeHTML(t.date) + "</td>" +
+              "<td>" + escapeHTML(t.name) + "</td>" +
+              "<td>" + escapeHTML(t.mode) + "</td>" +
+              "<td><span class=\"badge " + typeBadge + "\">" + typeText + "</span></td>" +
+              "<td><span class=\"badge " + badgeClass + "\">" + sign + formatINR(Math.abs(t.amount)) + "</span></td>" +
+              "<td><strong>" + formatINR(t.balanceAfter) + "</strong></td>" +
+              "<td><button type=\"button\" class=\"btn btn-outline btn-sm\" onclick=\"downloadReceiptById('" + escapeHTML(t.id) + "')\">Download</button></td>" +
+            "</tr>";
+        }
+
+        allHTML +=
+          "<tr" + odClass + ">" +
+            "<td><strong>" + escapeHTML(t.id) + "</strong></td>" +
+            "<td>" + escapeHTML(t.date) + "</td>" +
+            "<td>" + escapeHTML(t.name) + "</td>" +
+            "<td>" + escapeHTML(t.account) + "</td>" +
+            "<td>" + escapeHTML(t.mode) + "</td>" +
+            "<td><span class=\"badge " + typeBadge + "\">" + typeText + "</span></td>" +
+            "<td><span class=\"badge " + badgeClass + "\">" + sign + formatINR(Math.abs(t.amount)) + "</span></td>" +
+            "<td><strong>" + formatINR(t.balanceAfter) + "</strong></td>" +
+            "<td><button type=\"button\" class=\"btn btn-outline btn-sm\" onclick=\"downloadReceiptById('" + escapeHTML(t.id) + "')\">Download</button></td>" +
+          "</tr>";
+      }
+
+      document.getElementById("recentTxnBody").innerHTML = recentHTML;
+      document.getElementById("allTxnBody").innerHTML = allHTML;
+    }
+
+    function showReceiptModal(txn) {
+      var typeText = txn.type === "DEBIT" ? "DEBIT" : "CREDIT";
+      document.getElementById("modalReceiptDetails").innerHTML =
+        "<div class=\"receipt-row\"><span>Transaction ID</span><strong>" + escapeHTML(txn.id) + "</strong></div>" +
+        "<div class=\"receipt-row\"><span>Date & Time</span><span>" + escapeHTML(txn.date) + "</span></div>" +
+        "<div class=\"receipt-row\"><span>Beneficiary</span><strong>" + escapeHTML(txn.name) + "</strong></div>" +
+        "<div class=\"receipt-row\"><span>Account / Ref</span><span>" + escapeHTML(txn.account) + "</span></div>" +
+        "<div class=\"receipt-row\"><span>Mode</span><span>" + escapeHTML(txn.mode) + "</span></div>" +
+        "<div class=\"receipt-row\"><span>Type</span><strong>" + typeText + "</strong></div>" +
+        "<div class=\"receipt-row\"><span>Amount</span><strong style=\"color:" + (txn.type === "DEBIT" ? "#b91c1c" : "#15803d") + ";\">" + formatINR(txn.amount) + "</strong></div>" +
+        "<div class=\"receipt-row\"><span>Remaining Balance</span><strong style=\"color:#15803d;\">" + formatINR(txn.balanceAfter) + "</strong></div>" +
+        "<div class=\"receipt-row\"><span>Status</span><strong style=\"color:#15803d;\">SUCCESS</strong></div>";
+      document.getElementById("receiptModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("receiptModal").style.display = "none";
+    }
+
+    function buildReceiptHTML(txn) {
+      var amountLabel = txn.type === "DEBIT" ? "Amount Deducted" : "Amount Credited";
+      return (
+        "<" + "!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\" /><title>Indian Bank Receipt - " +
+        escapeHTML(txn.id) +
+        "</title><style>body{font-family:Arial,sans-serif;background:#eef2f7;padding:30px;color:#0f172a}.box{max-width:540px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;border-top:5px solid #f37021;border:1px solid #cbd5e1}h2{margin:0 0 4px;color:#0b2d6b}.sub{font-size:12px;color:#475569;margin-bottom:20px}table{width:100%;border-collapse:collapse}td{padding:10px 6px;border-bottom:1px solid #e2e8f0;font-size:14px}td:last-child{text-align:right;font-weight:bold}.footer{margin-top:20px;font-size:11px;color:#475569;text-align:center}</style></head><body><div class=\"box\"><h2>Indian Bank</h2><div class=\"sub\">Official Payment Receipt</div><table>" +
+        "<tr><td>Transaction ID</td><td>" + escapeHTML(txn.id) + "</td></tr>" +
+        "<tr><td>Date & Time</td><td>" + escapeHTML(txn.date) + "</td></tr>" +
+        "<tr><td>Beneficiary</td><td>" + escapeHTML(txn.name) + "</td></tr>" +
+        "<tr><td>Account / Ref</td><td>" + escapeHTML(txn.account) + "</td></tr>" +
+        "<tr><td>Mode</td><td>" + escapeHTML(txn.mode) + "</td></tr>" +
+        "<tr><td>Type</td><td>" + escapeHTML(txn.type) + "</td></tr>" +
+        "<tr><td>Remarks</td><td>" + escapeHTML(txn.remarks) + "</td></tr>" +
+        "<tr><td>" + amountLabel + "</td><td>" + formatINR(txn.amount) + "</td></tr>" +
+        "<tr><td>Remaining Balance</td><td>" + formatINR(txn.balanceAfter) + "</td></tr>" +
+        "<tr><td>Status</td><td style=\"color:#15803d;\">SUCCESS</td></tr>" +
+        "</table><div class=\"footer\">Simulated receipt for online transaction.</div></div><" + "/body><" + "/html>"
+      );
+    }
+
+    function downloadReceipt(txn) {
+      var blob = new Blob([buildReceiptHTML(txn)], { type: "text/html" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "IndianBank_Receipt_" + txn.id + ".html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Receipt downloaded successfully!", "success");
+    }
+
+    function downloadReceiptById(id) {
+      var i;
+      for (i = 0; i < transactions.length; i++) {
+        if (transactions[i].id === id) {
+          downloadReceipt(transactions[i]);
+          return;
+        }
+      }
+    }
+
+    function printStatement() {
+      var win = window.open("", "_blank");
+      if (!win) {
+        showToast("Allow pop-ups to print statement", "error");
+        return;
+      }
+      var rows = "";
+      var i, t, sign;
+      for (i = 0; i < transactions.length; i++) {
+        t = transactions[i];
+        sign = t.type === "DEBIT" ? "-" : "+";
+        rows += "<tr><td>" + escapeHTML(t.id) + "</td><td>" + escapeHTML(t.date) + "</td><td>" + escapeHTML(t.name) + "</td><td>" + escapeHTML(t.mode) + "</td><td>" + escapeHTML(t.type) + "</td><td>" + sign + formatINR(Math.abs(t.amount)) + "</td><td>" + formatINR(t.balanceAfter) + "</td></tr>";
+      }
+      win.document.write(
+        "<" + "!DOCTYPE html><html><head><title>Indian Bank Statement</title><style>body{font-family:Arial,sans-serif;padding:24px}h2{color:#0b2d6b}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:8px;font-size:12px;text-align:left}th{background:#e8eef8}</style></head><body><h2>Indian Bank - e-Passbook Statement</h2><p>A/C: XXXX XXXX 4589 | IFSC: IDIB000N062 | Closing Balance: " + formatINR(balance) + "</p><table><thead><tr><th>Txn ID</th><th>Date</th><th>Particulars</th><th>Mode</th><th>Type</th><th>Amount</th><th>Balance After</th></tr></thead><tbody>" + rows + "</tbody></table><" + "/body><" + "/html>"
+      );
+      win.document.close();
+      win.focus();
+      win.print();
+    }
+
+    document.getElementById("btnDownloadReceipt").addEventListener("click", function () {
+      if (lastReceiptTxn) downloadReceipt(lastReceiptTxn);
+    });
+
+    document.getElementById("btnPrintReceipt").addEventListener("click", function () {
+      if (!lastReceiptTxn) return;
+      var win = window.open("", "_blank");
+      if (!win) {
+        showToast("Allow pop-ups to print receipt", "error");
+        return;
+      }
+      win.document.write(buildReceiptHTML(lastReceiptTxn));
+      win.document.close();
+      win.focus();
+      win.print();
+    });
+  </script>
+</body>
+</html>
